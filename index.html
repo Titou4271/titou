@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Titou - Fitness and Health</title>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Roboto', sans-serif; background: #0a0a0a; color: #fff; overflow-x: hidden; }
+
+        /* Nav */
+        .navbar { position: fixed; top: 0; left: 0; width: 100%; padding: 25px 60px; display: flex; justify-content: space-between; align-items: center; z-index: 1000; transition: all 0.4s ease; }
+        .navbar.scrolled { background: rgba(0,0,0,0.95); padding: 15px 60px; backdrop-filter: blur(10px); }
+        .logo { font-family: 'Oswald', sans-serif; font-size: 28px; font-weight: 700; letter-spacing: 2px; }
+        .nav-links { display: flex; list-style: none; gap: 35px; }
+        .nav-links a { text-decoration: none; color: #aaa; font-size: 12px; font-weight: 500; letter-spacing: 2px; text-transform: uppercase; transition: all 0.3s ease; position: relative; }
+        .nav-links a:hover, .nav-links a.active { color: #fff; }
+        .nav-links a::after { content: ''; position: absolute; bottom: -5px; left: 0; width: 0; height: 2px; background: #e74c3c; transition: width 0.3s ease; }
+        .nav-links a:hover::after, .nav-links a.active::after { width: 100%; }
+
+        /* Hero */
+        .hero { height: 100vh; position: relative; display: flex; align-items: center; overflow: hidden; }
+        .hero-bg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, #1a1a1a 0%, #0a0a0a 50%, #1a1a1a 100%); z-index: 1; }
+        .hero-image { position: absolute; right: 0; top: 0; width: 65%; height: 100%; background: url('https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?w=1200&auto=format&fit=crop&q=80') center/cover no-repeat; mask-image: linear-gradient(to right, transparent 0%, black 30%); -webkit-mask-image: linear-gradient(to right, transparent 0%, black 30%); opacity: 0.7; z-index: 2; }
+        .hero-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle at 30% 50%, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0.8) 100%); z-index: 3; }
+        .hero-content { position: relative; z-index: 4; padding: 0 100px; max-width: 700px; }
+        .hero-title { font-family: 'Oswald', sans-serif; font-size: 64px; font-weight: 700; line-height: 1.1; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 15px; opacity: 0; transform: translateY(30px); animation: fadeInUp 1s ease forwards 0.3s; }
+        .hero-subtitle { font-size: 20px; font-weight: 300; color: #ccc; margin-bottom: 35px; letter-spacing: 1px; opacity: 0; transform: translateY(30px); animation: fadeInUp 1s ease forwards 0.6s; }
+        .hero-btn { display: inline-block; padding: 14px 35px; border: 2px solid #e74c3c; color: #fff; text-decoration: none; font-size: 13px; font-weight: 500; letter-spacing: 2px; text-transform: uppercase; transition: all 0.4s ease; position: relative; overflow: hidden; opacity: 0; transform: translateY(30px); animation: fadeInUp 1s ease forwards 0.9s; }
+        .hero-btn::before { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: #e74c3c; transition: left 0.4s ease; z-index: -1; }
+        .hero-btn:hover::before { left: 0; }
+        .hero-dots { display: flex; gap: 10px; margin-top: 40px; opacity: 0; animation: fadeInUp 1s ease forwards 1.2s; }
+        .dot { width: 30px; height: 3px; background: #444; cursor: pointer; transition: all 0.3s ease; }
+        .dot.active { background: #e74c3c; }
+
+        /* Motto */
+        .motto-section { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 100px 20px; position: relative; background: linear-gradient(180deg, #0a0a0a 0%, #111 50%, #0a0a0a 100%); overflow: hidden; }
+        .motto-section::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=1200&auto=format&fit=crop&q=80') center/cover no-repeat; opacity: 0.1; filter: grayscale(100%); }
+        .motto-main { font-family: 'Oswald', sans-serif; font-size: 80px; font-weight: 700; text-transform: uppercase; letter-spacing: 5px; line-height: 1.2; margin-bottom: 30px; background: linear-gradient(135deg, #fff 0%, #e74c3c 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; opacity: 0; transform: scale(0.9); transition: all 1s ease; }
+        .motto-main.visible { opacity: 1; transform: scale(1); }
+        .motto-divider { width: 100px; height: 3px; background: #e74c3c; margin: 0 auto 30px; opacity: 0; transform: scaleX(0); transition: all 0.8s ease 0.3s; }
+        .motto-divider.visible { opacity: 1; transform: scaleX(1); }
+        .motto-diet { font-size: 24px; font-weight: 300; color: #aaa; letter-spacing: 3px; text-transform: uppercase; opacity: 0; transform: translateY(20px); transition: all 0.8s ease 0.6s; }
+        .motto-diet.visible { opacity: 1; transform: translateY(0); }
+        .motto-diet span { color: #e74c3c; font-weight: 500; }
+
+        /* About */
+        .about-section { padding: 120px 60px; background: linear-gradient(180deg, #0a0a0a 0%, #111 100%); position: relative; overflow: hidden; }
+        .about-section::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle at 80% 50%, rgba(231,76,60,0.03) 0%, transparent 50%); }
+        .about-container { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; position: relative; z-index: 2; }
+        .about-image { position: relative; overflow: hidden; border-radius: 4px; }
+        .about-image img { width: 100%; height: 500px; object-fit: cover; filter: grayscale(30%); transition: all 0.6s ease; }
+        .about-image:hover img { filter: grayscale(0%); transform: scale(1.05); }
+        .about-image-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, rgba(231,76,60,0.2) 0%, transparent 60%); }
+        .about-content { opacity: 0; transform: translateX(40px); transition: all 1s ease; }
+        .about-content.visible { opacity: 1; transform: translateX(0); }
+        .about-content .section-tag { text-align: left; margin-bottom: 10px; }
+        .about-content .section-title { text-align: left; margin-bottom: 30px; }
+        .about-text { margin-bottom: 40px; }
+        .about-lead { font-size: 20px; font-weight: 400; color: #ddd; line-height: 1.7; margin-bottom: 20px; border-left: 3px solid #e74c3c; padding-left: 20px; }
+        .about-text p:last-child { font-size: 15px; color: #888; line-height: 1.8; }
+        .about-stats { display: flex; gap: 40px; }
+        .stat { text-align: center; }
+        .stat-number { display: block; font-family: 'Oswald', sans-serif; font-size: 36px; font-weight: 700; color: #e74c3c; margin-bottom: 5px; }
+        .stat-label { font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* Routine */
+        .routine-section { padding: 120px 60px; background: #0a0a0a; position: relative; }
+        .section-header { text-align: center; margin-bottom: 80px; }
+        .section-tag { font-size: 12px; font-weight: 500; letter-spacing: 4px; text-transform: uppercase; color: #e74c3c; margin-bottom: 15px; }
+        .section-title { font-family: 'Oswald', sans-serif; font-size: 48px; font-weight: 700; text-transform: uppercase; letter-spacing: 3px; }
+        .routine-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; max-width: 1200px; margin: 0 auto; }
+        .routine-card { background: linear-gradient(145deg, #111 0%, #1a1a1a 100%); border: 1px solid #222; padding: 40px 30px; text-align: center; transition: all 0.4s ease; position: relative; overflow: hidden; opacity: 0; transform: translateY(40px); }
+        .routine-card.visible { opacity: 1; transform: translateY(0); }
+        .routine-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 3px; background: #e74c3c; transform: scaleX(0); transition: transform 0.4s ease; }
+        .routine-card:hover::before { transform: scaleX(1); }
+        .routine-card:hover { transform: translateY(-10px); border-color: #e74c3c; box-shadow: 0 20px 40px rgba(231,76,60,0.1); }
+        .routine-icon { font-size: 48px; margin-bottom: 20px; }
+        .routine-name { font-family: 'Oswald', sans-serif; font-size: 24px; font-weight: 600; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 15px; }
+        .routine-desc { font-size: 14px; color: #888; line-height: 1.7; }
+
+        /* Workout */
+        .workout-section { padding: 120px 60px; background: linear-gradient(180deg, #0a0a0a 0%, #111 50%, #0a0a0a 100%); position: relative; }
+        .workout-section::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=1200&auto=format&fit=crop&q=80') center/cover no-repeat; opacity: 0.03; filter: grayscale(100%); }
+        .workout-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 30px; max-width: 1300px; margin: 0 auto; position: relative; z-index: 2; }
+        .workout-card { background: linear-gradient(145deg, #111 0%, #1a1a1a 100%); border: 1px solid #222; border-radius: 8px; overflow: hidden; transition: all 0.4s ease; opacity: 0; transform: translateY(40px); }
+        .workout-card.visible { opacity: 1; transform: translateY(0); }
+        .workout-card:hover { transform: translateY(-10px); border-color: #e74c3c; box-shadow: 0 20px 50px rgba(231,76,60,0.15); }
+        .workout-image { position: relative; height: 220px; overflow: hidden; }
+        .workout-image img { width: 100%; height: 100%; object-fit: cover; transition: all 0.5s ease; }
+        .workout-card:hover .workout-image img { transform: scale(1.1); }
+        .workout-overlay { position: absolute; bottom: 0; left: 0; width: 100%; padding: 20px; background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, transparent 100%); opacity: 0; transition: all 0.4s ease; }
+        .workout-card:hover .workout-overlay { opacity: 1; }
+        .muscle-target { font-size: 12px; color: #ccc; text-transform: uppercase; letter-spacing: 1px; }
+        .muscle-target span { color: #e74c3c; font-weight: 600; }
+        .workout-info { padding: 25px; }
+        .workout-name { font-family: 'Oswald', sans-serif; font-size: 22px; font-weight: 600; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 8px; }
+        .workout-machine { font-size: 13px; color: #888; margin-bottom: 12px; font-style: italic; }
+        .workout-benefit { font-size: 13px; color: #999; line-height: 1.6; margin-bottom: 15px; font-style: italic; border-left: 2px solid #e74c3c; padding-left: 12px; }
+        .workout-stats { display: flex; gap: 15px; margin-bottom: 20px; }
+        .stat-box { flex: 1; background: rgba(231,76,60,0.1); border: 1px solid rgba(231,76,60,0.2); border-radius: 6px; padding: 12px 8px; text-align: center; transition: all 0.3s ease; }
+        .stat-box:hover { background: rgba(231,76,60,0.2); border-color: #e74c3c; }
+        .stat-value { display: block; font-family: 'Oswald', sans-serif; font-size: 24px; font-weight: 700; color: #e74c3c; line-height: 1; }
+        .stat-unit { display: block; font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; }
+        .muscle-badges { display: flex; flex-wrap: wrap; gap: 8px; }
+        .badge { padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 1px; border: 1px solid; transition: all 0.3s ease; }
+        .badge.chest { color: #e74c3c; border-color: #e74c3c; background: rgba(231,76,60,0.1); }
+        .badge.back { color: #3498db; border-color: #3498db; background: rgba(52,152,219,0.1); }
+        .badge.shoulders { color: #f39c12; border-color: #f39c12; background: rgba(243,156,18,0.1); }
+        .badge.biceps { color: #9b59b6; border-color: #9b59b6; background: rgba(155,89,182,0.1); }
+        .badge.triceps { color: #1abc9c; border-color: #1abc9c; background: rgba(26,188,156,0.1); }
+        .badge.quads { color: #e67e22; border-color: #e67e22; background: rgba(230,126,34,0.1); }
+        .badge.glutes { color: #e84393; border-color: #e84393; background: rgba(232,67,147,0.1); }
+        .badge.hamstrings { color: #00cec9; border-color: #00cec9; background: rgba(0,206,201,0.1); }
+        .badge.forearms { color: #a29bfe; border-color: #a29bfe; background: rgba(162,155,254,0.1); }
+        .badge.abs { color: #ff6b6b; border-color: #ff6b6b; background: rgba(255,107,107,0.1); }
+        .badge.core { color: #ffd93d; border-color: #ffd93d; background: rgba(255,217,61,0.1); }
+        .badge:hover { transform: scale(1.05); }
+
+        /* Search */
+        .search-section { padding: 120px 60px; background: linear-gradient(180deg, #0a0a0a 0%, #111 100%); position: relative; min-height: 80vh; }
+        .search-container { max-width: 900px; margin: 0 auto; position: relative; z-index: 2; }
+        .search-box { display: flex; gap: 0; margin-bottom: 50px; border: 2px solid #333; border-radius: 50px; overflow: hidden; transition: all 0.3s ease; }
+        .search-box:focus-within { border-color: #e74c3c; box-shadow: 0 0 30px rgba(231,76,60,0.2); }
+        .search-box input { flex: 1; padding: 20px 30px; background: transparent; border: none; color: #fff; font-size: 16px; outline: none; }
+        .search-box input::placeholder { color: #666; }
+        .search-btn { padding: 20px 40px; background: #e74c3c; border: none; color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; text-transform: uppercase; letter-spacing: 1px; }
+        .search-btn:hover { background: #c0392b; }
+        .search-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 30px; }
+        .search-results .workout-card { opacity: 1; transform: translateY(0); }
+        .no-results { text-align: center; padding: 60px 20px; color: #666; font-size: 18px; grid-column: 1 / -1; }
+        .no-results span { color: #e74c3c; font-weight: 600; }
+
+        /* Nutrition Section */
+        .nutrition-section {
+            padding: 120px 60px;
+            background: linear-gradient(180deg, #0a0a0a 0%, #111 100%);
+            position: relative;
+            display: none;
+        }
+        .nutrition-section.active {
+            display: block;
+        }
+        .nutrition-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            max-width: 1300px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+        .nutrition-card {
+            background: linear-gradient(145deg, #111 0%, #1a1a1a 100%);
+            border: 1px solid #222;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        .nutrition-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .nutrition-card:hover {
+            transform: translateY(-8px);
+            border-color: #e74c3c;
+            box-shadow: 0 15px 40px rgba(231,76,60,0.12);
+        }
+        .nutrition-image {
+            height: 180px;
+            overflow: hidden;
+            position: relative;
+        }
+        .nutrition-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: all 0.5s ease;
+        }
+        .nutrition-card:hover .nutrition-image img {
+            transform: scale(1.1);
+        }
+        .nutrition-info {
+            padding: 20px;
+        }
+        .nutrition-name {
+            font-family: 'Oswald', sans-serif;
+            font-size: 20px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            color: #fff;
+        }
+        .nutrition-stats {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .nutrition-stat {
+            flex: 1;
+            text-align: center;
+            padding: 10px 5px;
+            background: rgba(231,76,60,0.08);
+            border-radius: 8px;
+            border: 1px solid rgba(231,76,60,0.15);
+        }
+        .nutrition-stat-value {
+            display: block;
+            font-family: 'Oswald', sans-serif;
+            font-size: 22px;
+            font-weight: 700;
+            color: #e74c3c;
+        }
+        .nutrition-stat-label {
+            font-size: 10px;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .nutrition-benefit {
+            font-size: 13px;
+            color: #999;
+            line-height: 1.6;
+            font-style: italic;
+        }
+        .back-btn {
+            display: inline-block;
+            margin-top: 40px;
+            padding: 12px 30px;
+            background: transparent;
+            border: 2px solid #e74c3c;
+            color: #fff;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .back-btn:hover {
+            background: #e74c3c;
+        }
+        .nutrition-btn {
+            cursor: pointer;
+        }
+
+        /* Cardio Section */
+        .cardio-section {
+            padding: 120px 60px;
+            background: linear-gradient(180deg, #0a0a0a 0%, #111 100%);
+            position: relative;
+            display: none;
+        }
+        .cardio-section.active {
+            display: block;
+        }
+        .cardio-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            max-width: 1300px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+        .cardio-card {
+            background: linear-gradient(145deg, #111 0%, #1a1a1a 100%);
+            border: 1px solid #222;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        .cardio-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .cardio-card:hover {
+            transform: translateY(-8px);
+            border-color: #e74c3c;
+            box-shadow: 0 15px 40px rgba(231,76,60,0.12);
+        }
+        .cardio-image {
+            height: 200px;
+            overflow: hidden;
+            position: relative;
+        }
+        .cardio-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: all 0.5s ease;
+        }
+        .cardio-card:hover .cardio-image img {
+            transform: scale(1.1);
+        }
+        .cardio-info {
+            padding: 25px;
+        }
+        .cardio-name {
+            font-family: 'Oswald', sans-serif;
+            font-size: 22px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+            color: #fff;
+        }
+        .cardio-desc {
+            font-size: 14px;
+            color: #888;
+            line-height: 1.7;
+            margin-bottom: 15px;
+        }
+        .cardio-stats {
+            display: flex;
+            gap: 15px;
+        }
+        .cardio-stat {
+            flex: 1;
+            text-align: center;
+            padding: 12px 8px;
+            background: rgba(231,76,60,0.08);
+            border-radius: 8px;
+            border: 1px solid rgba(231,76,60,0.15);
+        }
+        .cardio-stat-value {
+            display: block;
+            font-family: 'Oswald', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            color: #e74c3c;
+        }
+        .cardio-stat-label {
+            font-size: 10px;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .cardio-btn {
+            cursor: pointer;
+        }
+
+        /* Footer */
+        .footer { background: #050505; padding: 60px; text-align: center; border-top: 1px solid #1a1a1a; }
+        .footer-logo { font-family: 'Oswald', sans-serif; font-size: 32px; font-weight: 700; letter-spacing: 3px; margin-bottom: 20px; }
+        .footer-text { font-size: 14px; color: #555; letter-spacing: 1px; }
+
+        @keyframes fadeInUp { to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 768px) {
+            .navbar { padding: 20px 30px; }
+            .nav-links { display: none; }
+            .hero-content { padding: 0 30px; }
+            .hero-title { font-size: 40px; }
+            .hero-image { width: 100%; opacity: 0.3; }
+            .motto-main { font-size: 42px; }
+            .motto-diet { font-size: 16px; }
+            .about-section, .routine-section, .workout-section, .search-section { padding: 80px 30px; }
+            .about-container { grid-template-columns: 1fr; gap: 40px; }
+            .about-image img { height: 300px; }
+            .section-title { font-size: 32px; }
+            .workout-grid, .search-results { grid-template-columns: 1fr; }
+            .search-box { flex-direction: column; border-radius: 20px; }
+            .search-btn { border-radius: 0; }
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+    <nav class="navbar" id="navbar">
+        <div class="logo">Titou</div>
+        <ul class="nav-links">
+            <li><a href="#home" class="active">Home</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="#routine">Routine</a></li>
+            <li><a href="#workout">Workout</a></li>
+            <li><a href="#search">Search</a></li>
+        </ul>
+    </nav>
+
+    <section class="hero" id="home">
+        <div class="hero-bg"></div>
+        <div class="hero-image"></div>
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <h1 class="hero-title">Fitness and Health</h1>
+            <p class="hero-subtitle">With Double Power</p>
+            <a href="#motto" class="hero-btn">Read More</a>
+            <div class="hero-dots">
+                <div class="dot active"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="motto-section" id="motto">
+        <div class="motto-content">
+            <h2 class="motto-main" id="mottoMain">No Pain, No Gain</h2>
+            <div class="motto-divider" id="mottoDivider"></div>
+            <p class="motto-diet" id="mottoDiet">Eat <span>Chicken</span>, <span>Milk</span>, <span>Eggs</span>, <span>Raib</span> and <span>Protein</span></p>
+        </div>
+    </section>
+
+    <section class="search-section" id="search">
+        <div class="section-header">
+            <p class="section-tag">Find Your Exercise</p>
+            <h2 class="section-title">Search</h2>
+        </div>
+        <div class="search-container">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Type exercise name (e.g. Chest Fly, Leg Press...)" autocomplete="off">
+                <button class="search-btn" onclick="searchExercises()">🔍 Search</button>
+            </div>
+            <div class="search-results" id="searchResults"></div>
+        </div>
+    </section>
+
+    <section class="about-section" id="about">
+        <div class="about-container">
+            <div class="about-image">
+                <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&auto=format&fit=crop&q=80" alt="Gym Interior">
+                <div class="about-image-overlay"></div>
+            </div>
+            <div class="about-content">
+                <p class="section-tag">Who We Are</p>
+                <h2 class="section-title">About Us</h2>
+                <div class="about-text">
+                    <p class="about-lead">A training gym is a dedicated facility designed for physical improvement, featuring areas for strength, cardiovascular, and functional training.</p>
+                    <p>It provides equipment like weights and machines, tailored programs, and environments to improve muscle strength, endurance, and cardiovascular health. Structured sessions often include warm-ups, resistance training, and recovery.</p>
+                </div>
+                <div class="about-stats">
+                    <div class="stat"><span class="stat-number">10+</span><span class="stat-label">Years Experience</span></div>
+                    <div class="stat"><span class="stat-number">500+</span><span class="stat-label">Happy Members</span></div>
+                    <div class="stat"><span class="stat-number">50+</span><span class="stat-label">Expert Trainers</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="routine-section" id="routine">
+        <div class="section-header">
+            <p class="section-tag">Our Routine</p>
+            <h2 class="section-title">Routine</h2>
+        </div>
+        <div class="routine-grid">
+            <div class="routine-card"><div class="routine-icon">💪</div><h3 class="routine-name">Strength Training</h3><p class="routine-desc">Build muscle mass and increase your overall strength with our comprehensive weight training programs designed for all levels.</p></div>
+            <div class="routine-card cardio-btn" onclick="showCardio()"><div class="routine-icon">🏃</div><h3 class="routine-name">Cardio Blast</h3><p class="cardio-desc">Click to see 6 cardio exercises. High-intensity routines to boost endurance, burn fat, and improve heart health.</p></div>
+            <div class="routine-card"><div class="routine-icon">🧘</div><h3 class="routine-name">Flexibility & Recovery</h3><p class="routine-desc">Stretching and recovery sessions to prevent injuries, improve mobility, and keep your body performing at its peak.</p></div>
+            <div class="routine-card"><div class="routine-icon">⚡</div><h3 class="routine-name">HIIT Workouts</h3><p class="routine-desc">High-Intensity Interval Training to maximize calorie burn and build lean muscle in the shortest amount of time.</p></div>
+            <div class="routine-card nutrition-btn" onclick="showNutrition()"><div class="routine-icon">🥗</div><h3 class="routine-name">Nutrition Plans</h3><p class="routine-desc">Click to see 10 healthy foods with calories & protein. Personalized meal plans featuring Eggs, Milk, and Raib.</p></div>
+            <div class="routine-card"><div class="routine-icon">🎯</div><h3 class="routine-name">Personal Coaching</h3><p class="routine-desc">One-on-one coaching sessions with expert trainers to guide you through your fitness journey with precision.</p></div>
+        </div>
+    </section>
+
+    
+    <!-- Nutrition Section -->
+    <section class="nutrition-section" id="nutrition">
+        <div class="section-header">
+            <p class="section-tag">Healthy Eating</p>
+            <h2 class="section-title">Nutrition Plans</h2>
+        </div>
+        <div class="nutrition-grid">
+
+            <div class="nutrition-card">
+                <div class="nutrition-image"><img src="https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?w=400&auto=format&fit=crop&q=80" alt="Grilled Chicken Breast"></div>
+                <div class="nutrition-info">
+                    <h3 class="nutrition-name">Grilled Chicken Breast</h3>
+                    <div class="nutrition-stats">
+                        <div class="nutrition-stat"><span class="nutrition-stat-value">165</span><span class="nutrition-stat-label">Calories</span></div>
+                        <div class="nutrition-stat"><span class="nutrition-stat-value">31g</span><span class="nutrition-stat-label">Protein</span></div>
+                        <div class="nutrition-stat"><span class="nutrition-stat-value">3.6g</span><span class="nutrition-stat-label">Fat</span></div>
+                    </div>
+                    <p class="nutrition-benefit">Lean protein source that supports muscle growth, repair, and keeps you full longer.</p>
+                </div>
+            </div>
+
+            <div class="nutrition-card">
+                <div class="nutrition-image"><img src="https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?w=400&auto=format&fit=crop&q=80" alt="Boiled Eggs"></div>
+                <div class="nutrition-info">
+                    <h3 class="nutrition-name">Boiled Eggs</h3>
+                    <div class="nutrition-stats">
+                        <div class="nutrition-stat"><span class="nutrition-stat-value">70</span><span class="nutrition-stat-label">Calories</span></div>
+                        <div class="nutrition-stat"><span class="nutrition-stat-value">6g</span><span class="nutrition-stat-label">Protein</span></div>
+                        <div class="nutrition-stat"><span class="nutrition-stat-value">5g</span><span class="nutrition-stat-label">Fat</span></div>
+                    </div>
+                    <p class="nutrition-benefit">Complete protein with all essential amino acids, vitamins D and B12 for energy.</p>
+                </div>
+            </div>
+
+            <div class="nutrition-card">
+                <div class="nutrition-image"><img src="https://images.unsplash.com/photo-1599084993091-1cb5c0721cc6?w=400&auto=format&fit=crop&q=80" alt="Salmon"></div>
+                <div class="nutrition-info">
+                    <h3 class="nutrition-name">Salmon Fillet</h3>
+                    <div class="nutrition-stats">
+                        <div class="nutrition-stat"><span class="nutrition-stat-value">208</span><span class="nutrition-stat-label">Calories</span></div>
+                        <div class="nutrition-stat"><span class="nutrition-stat-value">20g</span><span class="nutrition-stat-label">Protein</span></div>
+                        <div class="nutrition-stat"><span class="nutrition-stat-value">13g</span><span class="nutrition-stat-label">Fat</span></div>
+                    </div>
+                    <p class="nutrition-benefit">Rich in Omega-3 fatty acids, reduces inflammation and supports heart health.</p>
+                </div>
+            </div>
+
+            <div class="nutrition-card">
+                <div class="nutrition-image"><img src="https://images.unsplash.com/photo-1517673400267-0251440c45dc?w=400&auto=format&fit=crop&q=80" alt="Oatmeal"></div>
+                <div class="nutrition-info">
+                    <h3 class="nutrition-name">Oatmeal</h3>
+                    <div class="nutrition-stats">
+                        <div class="nutrition-stat"><span class="nutrition-stat-value">150</span><span class="nutrition-stat-label">Calories</span></div>
+                        <div class="nutrition-stat"><span class="nutrition-stat-value">5g</span><span class="nutrition-stat-label">Protein</span></div>
+                        <div class="nutrition-stat"><span class="nutrition-stat-value">27g</span><span class="nutrition-stat-label">Carbs</span></div>
+                    </div>
+                    <p class="nutrition-benefit">Complex carbs for sustained energy, high fiber aids digestion and keeps you full.</p>
+                </div>
+            </div>
+
+            <div class="nutrition-card">
+                <div class="nutrition-image"><img src="https://images.unsplash.com/photo-1459411621453-7b03977f4bfc?w=400&auto=format&fit=crop&q=80" alt="Broccoli"></div>
+                <div class="nutrition-info">
+                    <h3 class="nutrition-name">Broccoli</h3>
+                    <div class="nutrition-stats">
+                        <div class="nutrition-stat"><span class="nutrition-stat-value">55</span><span class="nutrition-stat-label">Calories</span></div>
+                        <div class="nutrition-stat"><span class="nutrition-stat-value">3.7g</span><span class="nutrition-stat-label">Protein</span></div>
+                        <div class="nutrition-stat"><span class="nutrition-stat-value">11g</span><span class="nutrition-stat-label">Carbs</span></div>
+                    </div>
+                    <p class="nutrition-benefit">Packed with vitamins C and K, antioxidants, and fiber for immune support.</p>
+                </div>
+            </div>
+
+            <div class="nutrition-card">
+                <div class="nutrition-image"><img src="https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&auto=format&fit=crop&q=80" alt="Brown Rice"></div>
+                <div class="nutrition-info">
+                    <h3 class="nutrition-name">Brown Rice</h3>
+                    <div class="nutrition-stats">
+                        <div class="nutrition-stat"><span class="nutrition-stat-value">112</span><span class="nutrition-stat-label">Calories</span></div>
+                        <div class="nutrition-stat"><span class="nutrition-stat-value">2.6g</span><span class="nutrition-stat-label">Protein</span></div>
+                        <div class="nutrition-stat"><span class="nutrition-stat-value">24g</span><span class="nutrition-stat-label">Carbs</span></div>
+                    </div>
+                    <p class="nutrition-benefit">Whole grain with fiber and minerals, provides steady energy release.</p>
+                </div>
+            </div>
+
+            <div class="nutrition-card">
+                <div class="nutrition-image"><img src="https://images.unsplash.com/photo-1508061253366-f7da158b6d46?w=400&auto=format&fit=crop&q=80" alt="Almonds"></div>
+                <div class="nutrition-info">
+                    <h3 class="nutrition-name">Almonds</h3>
+                    <div class="nutrition-stats">
+                        <div class="nutrition-stat"><span class="nutrition-stat-value">164</span><span class="nutrition-stat-label">Calories</span></div>
+                        <div class="nutrition-stat"><span class="nutrition-stat-value">6g</span><span class="nutrition-stat-label">Protein</span></div>
+                        <div class="nutrition-stat"><span class="nutrition-stat-value">14g</span><span class="nutrition-stat-label">Fat</span></div>
+                    </div>
+                    <p class="nutrition-benefit">Healthy fats, vitamin E, magnesium. Great snack for muscle recovery.</p>
+                </div>
+            </div>
+
+            <div class="nutrition-card">
+                <div class="nutrition-image"><img src="https://images.unsplash.com/photo-1488477181946-6428a0291777?w=400&auto=format&fit=crop&q=80" alt="Greek Yogurt"></div>
+                <div class="nutrition-info">
+                    <h3 class="nutrition-name">Greek Yogurt</h3>
+                    <div class="nutrition-stats">
+                        <div class="nutrition-stat"><span class="nutrition-stat-value">100</span><span class="nutrition-stat-label">Calories</span></div>
+                        <div class="nutrition-stat"><span class="nutrition-stat-value">10g</span><span class="nutrition-stat-label">Protein</span></div>
+                        <div class="nutrition-stat"><span class="nutrition-stat-value">0g</span><span class="nutrition-stat-label">Fat</span></div>
+                    </div>
+                    <p class="nutrition-benefit">High protein, probiotics for gut health, calcium for strong bones.</p>
+                </div>
+            </div>
+
+            <div class="nutrition-card">
+                <div class="nutrition-image"><img src="https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?w=400&auto=format&fit=crop&q=80" alt="Banana"></div>
+                <div class="nutrition-info">
+                    <h3 class="nutrition-name">Banana</h3>
+                    <div class="nutrition-stats">
+                        <div class="nutrition-stat"><span class="nutrition-stat-value">105</span><span class="nutrition-stat-label">Calories</span></div>
+                        <div class="nutrition-stat"><span class="nutrition-stat-value">1.3g</span><span class="nutrition-stat-label">Protein</span></div>
+                        <div class="nutrition-stat"><span class="nutrition-stat-value">27g</span><span class="nutrition-stat-label">Carbs</span></div>
+                    </div>
+                    <p class="nutrition-benefit">Natural energy boost, potassium for muscle function, pre-workout fuel.</p>
+                </div>
+            </div>
+
+            <div class="nutrition-card">
+                <div class="nutrition-image"><img src="https://images.unsplash.com/photo-1534939561126-855b8675edd7?w=400&auto=format&fit=crop&q=80" alt="Tuna"></div>
+                <div class="nutrition-info">
+                    <h3 class="nutrition-name">Canned Tuna</h3>
+                    <div class="nutrition-stats">
+                        <div class="nutrition-stat"><span class="nutrition-stat-value">116</span><span class="nutrition-stat-label">Calories</span></div>
+                        <div class="nutrition-stat"><span class="nutrition-stat-value">26g</span><span class="nutrition-stat-label">Protein</span></div>
+                        <div class="nutrition-stat"><span class="nutrition-stat-value">1g</span><span class="nutrition-stat-label">Fat</span></div>
+                    </div>
+                    <p class="nutrition-benefit">Ultra lean protein, Omega-3s, affordable and convenient muscle builder.</p>
+                </div>
+            </div>
+
+        
+            <div class="nutrition-card">
+                <div class="nutrition-image"><img src="https://images.unsplash.com/photo-1600891964092-4316c288032e?w=400&auto=format&fit=crop&q=80" alt="Lean Beef"></div>
+                <div class="nutrition-info">
+                    <h3 class="nutrition-name">Lean Beef</h3>
+                    <div class="nutrition-stats">
+                        <div class="nutrition-stat"><span class="nutrition-stat-value">250</span><span class="nutrition-stat-label">Calories</span></div>
+                        <div class="nutrition-stat"><span class="nutrition-stat-value">26g</span><span class="nutrition-stat-label">Protein</span></div>
+                        <div class="nutrition-stat"><span class="nutrition-stat-value">15g</span><span class="nutrition-stat-label">Fat</span></div>
+                    </div>
+                    <p class="nutrition-benefit">Rich in iron, zinc and B12. Supports muscle growth, red blood cell production and energy levels.</p>
+                </div>
+            </div>
+
+            <div class="nutrition-card">
+                <div class="nutrition-image"><img src="https://images.unsplash.com/photo-1601039641847-7857b994d704?w=400&auto=format&fit=crop&q=80" alt="Avocado"></div>
+                <div class="nutrition-info">
+                    <h3 class="nutrition-name">Avocado</h3>
+                    <div class="nutrition-stats">
+                        <div class="nutrition-stat"><span class="nutrition-stat-value">160</span><span class="nutrition-stat-label">Calories</span></div>
+                        <div class="nutrition-stat"><span class="nutrition-stat-value">2g</span><span class="nutrition-stat-label">Protein</span></div>
+                        <div class="nutrition-stat"><span class="nutrition-stat-value">15g</span><span class="nutrition-stat-label">Fat</span></div>
+                    </div>
+                    <p class="nutrition-benefit">Healthy monounsaturated fats, potassium, fiber. Supports heart health and nutrient absorption.</p>
+                </div>
+            </div>
+
+            <div class="nutrition-card">
+                <div class="nutrition-image"><img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?w=400&auto=format&fit=crop&q=80" alt="Mixed Vegetables"></div>
+                <div class="nutrition-info">
+                    <h3 class="nutrition-name">Mixed Vegetables</h3>
+                    <div class="nutrition-stats">
+                        <div class="nutrition-stat"><span class="nutrition-stat-value">65</span><span class="nutrition-stat-label">Calories</span></div>
+                        <div class="nutrition-stat"><span class="nutrition-stat-value">3g</span><span class="nutrition-stat-label">Protein</span></div>
+                        <div class="nutrition-stat"><span class="nutrition-stat-value">14g</span><span class="nutrition-stat-label">Carbs</span></div>
+                    </div>
+                    <p class="nutrition-benefit">Packed with vitamins, minerals and antioxidants. Low calorie, high fiber for digestion and immunity.</p>
+                </div>
+            </div>
+
+            <div class="nutrition-card">
+                <div class="nutrition-image"><img src="https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&auto=format&fit=crop&q=80" alt="White Rice"></div>
+                <div class="nutrition-info">
+                    <h3 class="nutrition-name">White Rice</h3>
+                    <div class="nutrition-stats">
+                        <div class="nutrition-stat"><span class="nutrition-stat-value">130</span><span class="nutrition-stat-label">Calories</span></div>
+                        <div class="nutrition-stat"><span class="nutrition-stat-value">2.7g</span><span class="nutrition-stat-label">Protein</span></div>
+                        <div class="nutrition-stat"><span class="nutrition-stat-value">28g</span><span class="nutrition-stat-label">Carbs</span></div>
+                    </div>
+                    <p class="nutrition-benefit">Quick energy source, easy to digest. Great for post-workout recovery and glycogen replenishment.</p>
+                </div>
+            </div>
+
+            <div class="nutrition-card">
+                <div class="nutrition-image"><img src="https://images.unsplash.com/photo-1566842600175-97dca489844f?w=400&auto=format&fit=crop&q=80" alt="Sweet Potato"></div>
+                <div class="nutrition-info">
+                    <h3 class="nutrition-name">Sweet Potato</h3>
+                    <div class="nutrition-stats">
+                        <div class="nutrition-stat"><span class="nutrition-stat-value">112</span><span class="nutrition-stat-label">Calories</span></div>
+                        <div class="nutrition-stat"><span class="nutrition-stat-value">2g</span><span class="nutrition-stat-label">Protein</span></div>
+                        <div class="nutrition-stat"><span class="nutrition-stat-value">26g</span><span class="nutrition-stat-label">Carbs</span></div>
+                    </div>
+                    <p class="nutrition-benefit">Complex carbs with beta-carotene, vitamin A. Sustained energy and supports eye health.</p>
+                </div>
+            </div>
+
+            <div class="nutrition-card">
+                <div class="nutrition-image"><img src="https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&auto=format&fit=crop&q=80" alt="Quinoa"></div>
+                <div class="nutrition-info">
+                    <h3 class="nutrition-name">Quinoa</h3>
+                    <div class="nutrition-stats">
+                        <div class="nutrition-stat"><span class="nutrition-stat-value">120</span><span class="nutrition-stat-label">Calories</span></div>
+                        <div class="nutrition-stat"><span class="nutrition-stat-value">4.4g</span><span class="nutrition-stat-label">Protein</span></div>
+                        <div class="nutrition-stat"><span class="nutrition-stat-value">21g</span><span class="nutrition-stat-label">Carbs</span></div>
+                    </div>
+                    <p class="nutrition-benefit">Complete plant protein with all 9 amino acids. Gluten-free, high fiber and rich in magnesium.</p>
+                </div>
+            </div>
+
+            <div class="nutrition-card">
+                <div class="nutrition-image"><img src="https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&auto=format&fit=crop&q=80" alt="Spinach"></div>
+                <div class="nutrition-info">
+                    <h3 class="nutrition-name">Spinach</h3>
+                    <div class="nutrition-stats">
+                        <div class="nutrition-stat"><span class="nutrition-stat-value">23</span><span class="nutrition-stat-label">Calories</span></div>
+                        <div class="nutrition-stat"><span class="nutrition-stat-value">2.9g</span><span class="nutrition-stat-label">Protein</span></div>
+                        <div class="nutrition-stat"><span class="nutrition-stat-value">3.6g</span><span class="nutrition-stat-label">Carbs</span></div>
+                    </div>
+                    <p class="nutrition-benefit">Iron-rich superfood with vitamins A, C, K. Boosts immunity, bone health and muscle function.</p>
+                </div>
+            </div>
+
+            <div class="nutrition-card">
+                <div class="nutrition-image"><img src="https://images.unsplash.com/photo-1494390248081-4e521a5940db?w=400&auto=format&fit=crop&q=80" alt="Blueberries"></div>
+                <div class="nutrition-info">
+                    <h3 class="nutrition-name">Blueberries</h3>
+                    <div class="nutrition-stats">
+                        <div class="nutrition-stat"><span class="nutrition-stat-value">57</span><span class="nutrition-stat-label">Calories</span></div>
+                        <div class="nutrition-stat"><span class="nutrition-stat-value">0.7g</span><span class="nutrition-stat-label">Protein</span></div>
+                        <div class="nutrition-stat"><span class="nutrition-stat-value">14g</span><span class="nutrition-stat-label">Carbs</span></div>
+                    </div>
+                    <p class="nutrition-benefit">Antioxidant powerhouse, improves brain function, reduces muscle damage after intense workouts.</p>
+                </div>
+            </div>
+</div>
+        <div style="text-align:center; margin-top:40px;">
+            <button class="back-btn" onclick="showRoutine()">← Back to Routine</button>
+        </div>
+    </section>
+
+    
+    <!-- Cardio Section -->
+    <section class="cardio-section" id="cardio">
+        <div class="section-header">
+            <p class="section-tag">Burn Fat & Boost Endurance</p>
+            <h2 class="section-title">Cardio Blast</h2>
+        </div>
+        <div class="cardio-grid">
+
+            <div class="cardio-card">
+                <div class="cardio-image"><img src="https://images.unsplash.com/photo-1538805060514-97d9cc17730c?w=600&auto=format&fit=crop&q=80" alt="Running"></div>
+                <div class="cardio-info">
+                    <h3 class="cardio-name">Running / Treadmill</h3>
+                    <p class="cardio-desc">The king of cardio. Burns massive calories, strengthens legs and core, improves heart health and endurance.</p>
+                    <div class="cardio-stats">
+                        <div class="cardio-stat"><span class="cardio-stat-value">30min</span><span class="cardio-stat-label">Duration</span></div>
+                        <div class="cardio-stat"><span class="cardio-stat-value">300-500</span><span class="cardio-stat-label">Calories</span></div>
+                        <div class="cardio-stat"><span class="cardio-stat-value">Moderate</span><span class="cardio-stat-label">Intensity</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cardio-card">
+                <div class="cardio-image"><img src="https://images.unsplash.com/photo-1599058945522-28d584b6f0ff?w=600&auto=format&fit=crop&q=80" alt="Jump Rope"></div>
+                <div class="cardio-info">
+                    <h3 class="cardio-name">Jump Rope</h3>
+                    <p class="cardio-desc">Full-body workout in minutes. Improves coordination, burns fat fast, and strengthens calves and shoulders.</p>
+                    <div class="cardio-stats">
+                        <div class="cardio-stat"><span class="cardio-stat-value">15min</span><span class="cardio-stat-label">Duration</span></div>
+                        <div class="cardio-stat"><span class="cardio-stat-value">200-300</span><span class="cardio-stat-label">Calories</span></div>
+                        <div class="cardio-stat"><span class="cardio-stat-value">High</span><span class="cardio-stat-label">Intensity</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cardio-card">
+                <div class="cardio-image"><img src="https://images.unsplash.com/photo-1541534741688-6078c6bfb5c5?w=600&auto=format&fit=crop&q=80" alt="Cycling"></div>
+                <div class="cardio-info">
+                    <h3 class="cardio-name">Cycling / Spinning</h3>
+                    <p class="cardio-desc">Low-impact cardio that builds leg power and endurance. Great for burning fat without stressing joints.</p>
+                    <div class="cardio-stats">
+                        <div class="cardio-stat"><span class="cardio-stat-value">45min</span><span class="cardio-stat-label">Duration</span></div>
+                        <div class="cardio-stat"><span class="cardio-stat-value">400-600</span><span class="cardio-stat-label">Calories</span></div>
+                        <div class="cardio-stat"><span class="cardio-stat-value">Moderate</span><span class="cardio-stat-label">Intensity</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cardio-card">
+                <div class="cardio-image"><img src="https://images.unsplash.com/photo-1518611012118-696072aa579a?w=600&auto=format&fit=crop&q=80" alt="Burpees"></div>
+                <div class="cardio-info">
+                    <h3 class="cardio-name">Burpees</h3>
+                    <p class="cardio-desc">The ultimate full-body fat burner. Combines squat, push-up and jump for maximum calorie burn.</p>
+                    <div class="cardio-stats">
+                        <div class="cardio-stat"><span class="cardio-stat-value">10min</span><span class="cardio-stat-label">Duration</span></div>
+                        <div class="cardio-stat"><span class="cardio-stat-value">100-150</span><span class="cardio-stat-label">Calories</span></div>
+                        <div class="cardio-stat"><span class="cardio-stat-value">Very High</span><span class="cardio-stat-label">Intensity</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cardio-card">
+                <div class="cardio-image"><img src="https://images.unsplash.com/photo-1599058945522-28d584b6f0ff?w=600&auto=format&fit=crop&q=80" alt="Mountain Climbers"></div>
+                <div class="cardio-info">
+                    <h3 class="cardio-name">Mountain Climbers</h3>
+                    <p class="cardio-desc">High-intensity move that targets core, shoulders and legs while spiking your heart rate.</p>
+                    <div class="cardio-stats">
+                        <div class="cardio-stat"><span class="cardio-stat-value">5min</span><span class="cardio-stat-label">Duration</span></div>
+                        <div class="cardio-stat"><span class="cardio-stat-value">50-80</span><span class="cardio-stat-label">Calories</span></div>
+                        <div class="cardio-stat"><span class="cardio-stat-value">High</span><span class="cardio-stat-label">Intensity</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cardio-card">
+                <div class="cardio-image"><img src="https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=600&auto=format&fit=crop&q=80" alt="Rowing Machine"></div>
+                <div class="cardio-info">
+                    <h3 class="cardio-name">Rowing Machine</h3>
+                    <p class="cardio-desc">Full-body cardio that works 85% of your muscles. Burns fat while building back and arm strength.</p>
+                    <div class="cardio-stats">
+                        <div class="cardio-stat"><span class="cardio-stat-value">20min</span><span class="cardio-stat-label">Duration</span></div>
+                        <div class="cardio-stat"><span class="cardio-stat-value">200-300</span><span class="cardio-stat-label">Calories</span></div>
+                        <div class="cardio-stat"><span class="cardio-stat-value">Moderate</span><span class="cardio-stat-label">Intensity</span></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        <div style="text-align:center; margin-top:40px;">
+            <button class="back-btn" onclick="showRoutineFromCardio()">← Back to Routine</button>
+        </div>
+    </section>
+
+    <section class="workout-section" id="workout">
+        <div class="section-header">
+            <p class="section-tag">Training Programs</p>
+            <h2 class="section-title">Workout</h2>
+        </div>
+        <div class="workout-grid">
+            <div class="workout-card">
+                <div class="workout-image"><img src="https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=600&auto=format&fit=crop&q=80" alt="Chest Fly"><div class="workout-overlay"><div class="muscle-target">Target: <span>Chest</span>, <span>Shoulders</span></div></div></div>
+                <div class="workout-info">
+                    <h3 class="workout-name">Chest Fly</h3>
+                    <p class="workout-machine">Machine: Pec Deck / Cable Crossover</p>
+                    <p class="workout-benefit">Isolates the chest muscles for maximum stretch and contraction, improving muscle definition and upper body width.</p>
+                    <div class="workout-stats"><div class="stat-box"><span class="stat-value">4</span><span class="stat-unit">Sets</span></div><div class="stat-box"><span class="stat-value">10</span><span class="stat-unit">Reps</span></div><div class="stat-box"><span class="stat-value">60s</span><span class="stat-unit">Rest</span></div></div>
+                    <div class="muscle-badges"><span class="badge chest">Chest</span><span class="badge shoulders">Shoulders</span></div>
+                </div>
+            </div>
+            <div class="workout-card">
+                <div class="workout-image"><img src="https://images.unsplash.com/photo-1434608519344-49d77a699ded?w=600&auto=format&fit=crop&q=80" alt="Leg Press"><div class="workout-overlay"><div class="muscle-target">Target: <span>Quads</span>, <span>Glutes</span>, <span>Hamstrings</span></div></div></div>
+                <div class="workout-info">
+                    <h3 class="workout-name">Leg Press</h3>
+                    <p class="workout-machine">Machine: 45° Leg Press</p>
+                    <p class="workout-benefit">Builds powerful lower body strength with controlled movement, reducing spinal load while targeting major leg muscles.</p>
+                    <div class="workout-stats"><div class="stat-box"><span class="stat-value">3</span><span class="stat-unit">Sets</span></div><div class="stat-box"><span class="stat-value">10</span><span class="stat-unit">Reps</span></div><div class="stat-box"><span class="stat-value">90s</span><span class="stat-unit">Rest</span></div></div>
+                    <div class="muscle-badges"><span class="badge quads">Quads</span><span class="badge glutes">Glutes</span><span class="badge hamstrings">Hamstrings</span></div>
+                </div>
+            </div>
+            <div class="workout-card">
+                <div class="workout-image"><img src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=600&auto=format&fit=crop&q=80" alt="Leg Extension"><div class="workout-overlay"><div class="muscle-target">Target: <span>Quads</span></div></div></div>
+                <div class="workout-info">
+                    <h3 class="workout-name">Leg Extension</h3>
+                    <p class="workout-machine">Machine: Leg Extension Machine</p>
+                    <p class="workout-benefit">Isolates the quadriceps for focused development, strengthens knee joints, and enhances leg muscle separation.</p>
+                    <div class="workout-stats"><div class="stat-box"><span class="stat-value">4</span><span class="stat-unit">Sets</span></div><div class="stat-box"><span class="stat-value">15</span><span class="stat-unit">Reps</span></div><div class="stat-box"><span class="stat-value">45s</span><span class="stat-unit">Rest</span></div></div>
+                    <div class="muscle-badges"><span class="badge quads">Quads</span></div>
+                </div>
+            </div>
+            <div class="workout-card">
+                <div class="workout-image"><img src="https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?w=600&auto=format&fit=crop&q=80" alt="Biceps Curl"><div class="workout-overlay"><div class="muscle-target">Target: <span>Biceps</span>, <span>Forearms</span></div></div></div>
+                <div class="workout-info">
+                    <h3 class="workout-name">Biceps Curl</h3>
+                    <p class="workout-machine">Machine: Preacher Curl / Cable</p>
+                    <p class="workout-benefit">Isolates the biceps for peak development, increases arm size and strength, and improves pulling power.</p>
+                    <div class="workout-stats"><div class="stat-box"><span class="stat-value">3</span><span class="stat-unit">Sets</span></div><div class="stat-box"><span class="stat-value">15</span><span class="stat-unit">Reps</span></div><div class="stat-box"><span class="stat-value">45s</span><span class="stat-unit">Rest</span></div></div>
+                    <div class="muscle-badges"><span class="badge biceps">Biceps</span><span class="badge forearms">Forearms</span></div>
+                </div>
+            </div>
+            <div class="workout-card">
+                <div class="workout-image"><img src="https://images.unsplash.com/photo-1605296867304-46d5465a13f1?w=600&auto=format&fit=crop&q=80" alt="Lat Pulldown"><div class="workout-overlay"><div class="muscle-target">Target: <span>Back</span>, <span>Biceps</span></div></div></div>
+                <div class="workout-info">
+                    <h3 class="workout-name">Lat Pulldown</h3>
+                    <p class="workout-machine">Machine: Cable Lat Pulldown</p>
+                    <p class="workout-benefit">Develops a wide V-taper back, strengthens lats and upper back, improves posture and pulling strength.</p>
+                    <div class="workout-stats"><div class="stat-box"><span class="stat-value">4</span><span class="stat-unit">Sets</span></div><div class="stat-box"><span class="stat-value">10</span><span class="stat-unit">Reps</span></div><div class="stat-box"><span class="stat-value">60s</span><span class="stat-unit">Rest</span></div></div>
+                    <div class="muscle-badges"><span class="badge back">Back</span><span class="badge biceps">Biceps</span></div>
+                </div>
+            </div>
+            <div class="workout-card">
+                <div class="workout-image"><img src="https://images.unsplash.com/photo-1571019613454-1cb2c99b2f8e?w=600&auto=format&fit=crop&q=80" alt="Crunch"><div class="workout-overlay"><div class="muscle-target">Target: <span>Abs</span>, <span>Core</span></div></div></div>
+                <div class="workout-info">
+                    <h3 class="workout-name">Crunch</h3>
+                    <p class="workout-machine">Machine: Floor / Bench / Cable</p>
+                    <p class="workout-benefit">Builds a strong core and defined abs, improves stability and balance, supports all other lifts.</p>
+                    <div class="workout-stats"><div class="stat-box"><span class="stat-value">5</span><span class="stat-unit">Sets</span></div><div class="stat-box"><span class="stat-value">10</span><span class="stat-unit">Reps</span></div><div class="stat-box"><span class="stat-value">30s</span><span class="stat-unit">Rest</span></div></div>
+                    <div class="muscle-badges"><span class="badge abs">Abs</span><span class="badge core">Core</span></div>
+                </div>
+            </div>
+            <div class="workout-card">
+                <div class="workout-image"><img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=600&auto=format&fit=crop&q=80" alt="Row Machine"><div class="workout-overlay"><div class="muscle-target">Target: <span>Back</span>, <span>Biceps</span>, <span>Shoulders</span></div></div></div>
+                <div class="workout-info">
+                    <h3 class="workout-name">Row Machine</h3>
+                    <p class="workout-machine">Machine: Seated Cable Row</p>
+                    <p class="workout-benefit">Builds thickness in the middle back, improves posture, strengthens the entire posterior chain for balanced physique.</p>
+                    <div class="workout-stats"><div class="stat-box"><span class="stat-value">4</span><span class="stat-unit">Sets</span></div><div class="stat-box"><span class="stat-value">15</span><span class="stat-unit">Reps</span></div><div class="stat-box"><span class="stat-value">60s</span><span class="stat-unit">Rest</span></div></div>
+                    <div class="muscle-badges"><span class="badge back">Back</span><span class="badge biceps">Biceps</span><span class="badge shoulders">Shoulders</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    
+
+    <footer class="footer">
+        <div class="footer-logo">Titou</div>
+        <p class="footer-text">© 2026 Titou. All rights reserved. No Pain, No Gain.</p>
+    </footer>
+
+    <script>
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            navbar.classList.toggle('scrolled', window.scrollY > 50);
+        });
+
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        });
+
+        const sections = document.querySelectorAll('section[id]');
+        const navLinks = document.querySelectorAll('.nav-links a');
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                if (scrollY >= section.offsetTop - 200) current = section.getAttribute('id');
+            });
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === '#' + current) link.classList.add('active');
+            });
+        });
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+        }, { threshold: 0.3, rootMargin: '0px 0px -50px 0px' });
+
+        document.querySelectorAll('.motto-main, .motto-divider, .motto-diet').forEach(el => observer.observe(el));
+        document.querySelectorAll('.about-content').forEach(el => observer.observe(el));
+        document.querySelectorAll('.routine-card').forEach((card, i) => { card.style.transitionDelay = i * 0.15 + 's'; observer.observe(card); });
+        document.querySelectorAll('.workout-card').forEach((card, i) => { card.style.transitionDelay = i * 0.1 + 's'; observer.observe(card); });
+
+        window.addEventListener('scroll', () => {
+            document.querySelector('.hero-image').style.transform = 'translateY(' + window.pageYOffset * 0.4 + 'px)';
+        });
+
+        // Search functionality
+        const exercises = [
+            { name: 'Chest Fly', machine: 'Pec Deck / Cable Crossover', sets: '4', reps: '10', rest: '60s', muscles: ['Chest','Shoulders'], benefit: 'Isolates the chest muscles for maximum stretch and contraction, improving muscle definition and upper body width.', image: 'https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=600&auto=format&fit=crop&q=80', badges: '<span class="badge chest">Chest</span><span class="badge shoulders">Shoulders</span>' },
+            { name: 'Leg Press', machine: '45° Leg Press', sets: '3', reps: '10', rest: '90s', muscles: ['Quads','Glutes','Hamstrings'], benefit: 'Builds powerful lower body strength with controlled movement, reducing spinal load while targeting major leg muscles.', image: 'https://images.unsplash.com/photo-1434608519344-49d77a699ded?w=600&auto=format&fit=crop&q=80', badges: '<span class="badge quads">Quads</span><span class="badge glutes">Glutes</span><span class="badge hamstrings">Hamstrings</span>' },
+            { name: 'Leg Extension', machine: 'Leg Extension Machine', sets: '4', reps: '15', rest: '45s', muscles: ['Quads'], benefit: 'Isolates the quadriceps for focused development, strengthens knee joints, and enhances leg muscle separation.', image: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=600&auto=format&fit=crop&q=80', badges: '<span class="badge quads">Quads</span>' },
+            { name: 'Biceps Curl', machine: 'Preacher Curl / Cable', sets: '3', reps: '15', rest: '45s', muscles: ['Biceps','Forearms'], benefit: 'Isolates the biceps for peak development, increases arm size and strength, and improves pulling power.', image: 'https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?w=600&auto=format&fit=crop&q=80', badges: '<span class="badge biceps">Biceps</span><span class="badge forearms">Forearms</span>' },
+            { name: 'Lat Pulldown', machine: 'Cable Lat Pulldown', sets: '4', reps: '10', rest: '60s', muscles: ['Back','Biceps'], benefit: 'Develops a wide V-taper back, strengthens lats and upper back, improves posture and pulling strength.', image: 'https://images.unsplash.com/photo-1605296867304-46d5465a13f1?w=600&auto=format&fit=crop&q=80', badges: '<span class="badge back">Back</span><span class="badge biceps">Biceps</span>' },
+            { name: 'Crunch', machine: 'Floor / Bench / Cable', sets: '5', reps: '10', rest: '30s', muscles: ['Abs','Core'], benefit: 'Builds a strong core and defined abs, improves stability and balance, supports all other lifts.', image: 'https://images.unsplash.com/photo-1571019613454-1cb2c99b2f8e?w=600&auto=format&fit=crop&q=80', badges: '<span class="badge abs">Abs</span><span class="badge core">Core</span>' },
+            { name: 'Row Machine', machine: 'Seated Cable Row', sets: '4', reps: '15', rest: '60s', muscles: ['Back','Biceps','Shoulders'], benefit: 'Builds thickness in the middle back, improves posture, strengthens the entire posterior chain for balanced physique.', image: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=600&auto=format&fit=crop&q=80', badges: '<span class="badge back">Back</span><span class="badge biceps">Biceps</span><span class="badge shoulders">Shoulders</span>' }
+        ];
+
+        function searchExercises() {
+            const query = document.getElementById('searchInput').value.toLowerCase().trim();
+            const resultsDiv = document.getElementById('searchResults');
+            if (!query) { resultsDiv.innerHTML = '<div class="no-results">Type an exercise name to search</div>'; return; }
+            const filtered = exercises.filter(ex => ex.name.toLowerCase().includes(query) || ex.muscles.some(m => m.toLowerCase().includes(query)) || ex.machine.toLowerCase().includes(query));
+            if (filtered.length === 0) { resultsDiv.innerHTML = '<div class="no-results">No exercises found for "<span>' + query + '</span>"</div>'; return; }
+            resultsDiv.innerHTML = filtered.map(ex => '<div class="workout-card"><div class="workout-image"><img src="' + ex.image + '" alt="' + ex.name + '"><div class="workout-overlay"><div class="muscle-target">Target: ' + ex.muscles.map(m => '<span style="color:#e74c3c">' + m + '</span>').join(', ') + '</div></div></div><div class="workout-info"><h3 class="workout-name">' + ex.name + '</h3><p class="workout-machine">Machine: ' + ex.machine + '</p><p class="workout-benefit">' + ex.benefit + '</p><div class="workout-stats"><div class="stat-box"><span class="stat-value">' + ex.sets + '</span><span class="stat-unit">Sets</span></div><div class="stat-box"><span class="stat-value">' + ex.reps + '</span><span class="stat-unit">Reps</span></div><div class="stat-box"><span class="stat-value">' + ex.rest + '</span><span class="stat-unit">Rest</span></div></div><div class="muscle-badges">' + ex.badges + '</div></div></div>').join('');
+        }
+
+        document.getElementById('searchInput').addEventListener('input', searchExercises);
+        document.getElementById('searchInput').addEventListener('keypress', function(e) { if (e.key === 'Enter') searchExercises(); });
+
+        function showNutrition() {
+            document.getElementById('nutrition').classList.add('active');
+            document.getElementById('nutrition').scrollIntoView({ behavior: 'smooth' });
+            // Animate cards
+            setTimeout(() => {
+                document.querySelectorAll('.nutrition-card').forEach((card, i) => {
+                    card.style.transitionDelay = i * 0.08 + 's';
+                    card.classList.add('visible');
+                });
+            }, 300);
+        }
+        function showRoutine() {
+            document.getElementById('nutrition').classList.remove('active');
+            document.getElementById('routine').scrollIntoView({ behavior: 'smooth' });
+        }
+
+
+        function showCardio() {
+            document.getElementById('cardio').classList.add('active');
+            document.getElementById('cardio').scrollIntoView({ behavior: 'smooth' });
+            setTimeout(() => {
+                document.querySelectorAll('.cardio-card').forEach((card, i) => {
+                    card.style.transitionDelay = i * 0.1 + 's';
+                    card.classList.add('visible');
+                });
+            }, 300);
+        }
+        function showRoutineFromCardio() {
+            document.getElementById('cardio').classList.remove('active');
+            document.getElementById('routine').scrollIntoView({ behavior: 'smooth' });
+        }
+
+    </script>
+</body>
+</html>
